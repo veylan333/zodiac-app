@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#0f2027"/>
+  <title>Zodiac Love Match</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" type="image/png" href="icon-192.png"/>
+  <style>
+    :root {
+      --bg: #0f2027;
+      --text: #fff;
+      --accent: #ffc107;
+    }
+    body.light {
+      --bg: #f0f4f8;
+      --text: #111;
+      --accent: #ff4081;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background 0.3s;
+    }
+    h1 { margin-bottom: 20px; }
+    select, button {
+      padding: 12px 20px;
+      margin: 10px;
+      font-size: 18px;
+      border-radius: 12px;
+      border: none;
+    }
+    button {
+      background: var(--accent);
+      color: #000;
+      cursor: pointer;
+    }
+    #resultado {
+      margin-top: 30px;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .barra {
+      width: 250px;
+      height: 20px;
+      background: #ccc;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px auto;
+    }
+    .barra div {
+      height: 100%;
+      background: linear-gradient(to right, #ff4d4d, #ffc107);
+      width: 0%;
+      transition: width 1.5s ease-out;
+    }
+    .corazon {
+      font-size: 50px;
+      animation: latido 1s infinite;
+    }
+    @keyframes latido {
+      0%,100%{transform: scale(1);}
+      50%{transform: scale(1.2);}
+    }
+    .instalar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: #000;
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>💫 Zodiac Love Match 💫</h1>
+
+  <label>Tu signo:</label><br>
+  <select id="signo1"></select><br>
+
+  <label>Signo de tu crush:</label><br>
+  <select id="signo2"></select><br>
+
+  <button onclick="revelar()">Revelar compatibilidad</button>
+
+  <div id="resultado" style="display:none;">
+    <div class="corazon">❤️</div>
+    <div id="texto"></div>
+    <div class="barra"><div id="progreso"></div></div>
+    <div id="porcentaje"></div>
+  </div>
+
+  <button class="instalar" id="btnInstalar">Instalar app</button>
+
+  <script>
+    const signos = ["Aries", "Tauro", "Géminis", "Cáncer", "Leo", "Virgo", "Libra", "Escorpio", "Sagitario", "Capricornio", "Acuario", "Piscis"];
+    const signo1 = document.getElementById("signo1");
+    const signo2 = document.getElementById("signo2");
+    signos.forEach(s => {
+      signo1.innerHTML += `<option>${s}</option>`;
+      signo2.innerHTML += `<option>${s}</option>`;
+    });
+
+    const tabla = {
+      "Aries": {"Aries":75,"Tauro":50,"Géminis":85,"Cáncer":40,"Leo":90,"Virgo":45,"Libra":85,"Escorpio":60,"Sagitario":95,"Capricornio":55,"Acuario":85,"Piscis":50},
+      "Tauro": {"Aries":50,"Tauro":80,"Géminis":45,"Cáncer":85,"Leo":55,"Virgo":90,"Libra":60,"Escorpio":85,"Sagitario":50,"Capricornio":90,"Acuario":45,"Piscis":80},
+      "Géminis": {"Aries":85,"Tauro":45,"Géminis":70,"Cáncer":50,"Leo":85,"Virgo":55,"Libra":90,"Escorpio":55,"Sagitario":85,"Capricornio":45,"Acuario":90,"Piscis":60},
+      "Cáncer": {"Aries":40,"Tauro":85,"Géminis":50,"Cáncer":80,"Leo":60,"Virgo":85,"Libra":50,"Escorpio":90,"Sagitario":45,"Capricornio":80,"Acuario":40,"Piscis":95},
+      "Leo": {"Aries":90,"Tauro":55,"Géminis":85,"Cáncer":60,"Leo":75,"Virgo":50,"Libra":85,"Escorpio":70,"Sagitario":90,"Capricornio":60,"Acuario":85,"Piscis":55},
+      "Virgo": {"Aries":45,"Tauro":90,"Géminis":55,"Cáncer":85,"Leo":50,"Virgo":80,"Libra":60,"Escorpio":85,"Sagitario":50,"Capricornio":90,"Acuario":55,"Piscis":80},
+      "Libra": {"Aries":85,"Tauro":60,"Géminis":90,"Cáncer":50,"Leo":85,"Virgo":60,"Libra":75,"Escorpio":65,"Sagitario":85,"Capricornio":55,"Acuario":90,"Piscis":60},
+      "Escorpio": {"Aries":60,"Tauro":85,"Géminis":55,"Cáncer":90,"Leo":70,"Virgo":85,"Libra":65,"Escorpio":80,"Sagitario":60,"Capricornio":85,"Acuario":55,"Piscis":95},
+      "Sagitario": {"Aries":95,"Tauro":50,"Géminis":85,"Cáncer":45,"Leo":90,"Virgo":50,"Libra":85,"Escorpio":60,"Sagitario":75,"Capricornio":55,"Acuario":85,"Piscis":50},
+      "Capricornio": {"Aries":55,"Tauro":90,"Géminis":45,"Cáncer":80,"Leo":60,"Virgo":90,"Libra":55,"Escorpio":85,"Sagitario":55,"Capricornio":80,"Acuario":50,"Piscis":80},
+      "Acuario": {"Aries":85,"Tauro":45,"Géminis":90,"Cáncer":40,"Leo":85,"Virgo":55,"Libra":90,"Escorpio":55,"Sagitario":85,"Capricornio":50,"Acuario":75,"Piscis":60},
+      "Piscis": {"Aries":50,"Tauro":80,"Géminis":60,"Cáncer":95,"Leo":55,"Virgo":80,"Libra":60,"Escorpio":95,"Sagitario":50,"Capricornio":80,"Acuario":60,"Piscis":85}
+    };
+
+    function revelar() {
+      const s1 = signo1.value;
+      const s2 = signo2.value;
+      const valor = tabla[s1][s2];
+      const resultado = document.getElementById("resultado");
+      const progreso = document.getElementById("progreso");
+      const porcentaje = document.getElementById("porcentaje");
+      const texto = document.getElementById("texto");
+
+      texto.innerHTML = `<strong>${s1} + ${s2}</strong>`;
+      porcentaje.textContent = `${valor}% de compatibilidad`;
+      progreso.style.width = valor + "%";
+      resultado.style.display = "block";
+    }
+
+    // PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    let deferredPrompt;
+    const btnInstalar = document.getElementById("btnInstalar");
+
+    window.addEventListener('beforeinstallprompt', e => {
+      deferredPrompt = e;
+      btnInstalar.style.display = "block";
+    });
+
+    btnInstalar.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') btnInstalar.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
